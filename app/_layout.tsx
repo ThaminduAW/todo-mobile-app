@@ -1,29 +1,46 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import React from "react";
+import { Stack, Link } from "expo-router";
+import { ThemeProvider } from "@react-navigation/native";
+import { StatusBar } from "expo-status-bar";
+import { Text } from "react-native";
+import { ThemeProviderApp, useAppTheme } from "../utils/theme";
 
-import { useColorScheme } from '@/hooks/useColorScheme';
-
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
-
-  if (!loaded) {
-    // Async font loading only occurs in development.
-    return null;
-  }
+function Navigator() {
+  const { theme, isDark } = useAppTheme();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
+    <ThemeProvider value={theme}>
+      <StatusBar style={isDark ? "light" : "dark"} />
+      <Stack
+        screenOptions={{
+          headerTitleAlign: "center",
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: theme.colors.card },
+          headerTintColor: theme.colors.text,
+          headerTitleStyle: { fontSize: 16, fontWeight: "700" },
+        }}
+      >
+        <Stack.Screen
+          name="index"
+          options={{
+            title: "To-Do List",
+            headerRight: () => (
+              <Link href="/theme" style={{ paddingHorizontal: 12 }}>
+                <Text style={{ color: theme.colors.text }}>Theme</Text>
+              </Link>
+            ),
+          }}
+        />
+        <Stack.Screen name="theme" options={{ title: "Theme", presentation: "modal" }} />
       </Stack>
-      <StatusBar style="auto" />
     </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProviderApp>
+      <Navigator />
+    </ThemeProviderApp>
   );
 }
